@@ -3,6 +3,17 @@ const assert = require('node:assert/strict');
 const inventory = require('../lib/inventory');
 const orders = require('../lib/orders');
 
+test('order quantities accept positive whole units and numeric strings', () => {
+  assert.equal(inventory.parseOrderQuantity(1), 1);
+  assert.equal(inventory.parseOrderQuantity(' 02 '), 2);
+});
+
+test('invalid order quantities cannot become a one-unit sale', () => {
+  for (const value of [0, '0', -1, 1.5, '2bad', '', null, undefined, true, [1], Infinity, 1e20]) {
+    assert.equal(inventory.parseOrderQuantity(value), null);
+  }
+});
+
 function rice(stock, reserved) {
   return { id: 1, sku: 'RICE', name: 'Rice', hsn: '1006', price: 120, stock, reserved };
 }
